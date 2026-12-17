@@ -17,8 +17,8 @@ import Base from "../layouts/Base.astro";
 
   <div class="note">
     <p>
-      <strong>Two of the five kinds are live, and you can page through them on
-      the <a href="https://demo.labelrefinery.org/datasets">demo site</a>.</strong> The design is
+      <strong>Two of the five kinds are live, and any Iceberg engine can
+      <a href="#query">query them</a>.</strong> The design is
       written up in
       <a href="https://github.com/labelrefinery/Refinery/blob/main/docs/DATASETS.md"
         ><code>docs/DATASETS.md</code></a
@@ -187,48 +187,17 @@ snapshot    4612849022315…          ← the Iceberg snapshot this pins</code><
     schema to evolve, and the registry restores named-thing addressing on top.
   </p>
 
-  <h2 id="browse">Browsing them</h2>
+  <h2 id="query">Querying them</h2>
 
   <p>
-    Two tables are published and readable in the browser on the demo site.
-    Nothing is downloaded up front and there is no server in the path: the
-    browser reads the Iceberg metadata, walks the manifests and pulls only the
-    byte ranges of Parquet it needs, straight from where the tables are
-    published — the same trick Foxglove uses on the recording.
-  </p>
-
-  <p class="actions">
-    <a class="button" href="https://demo.labelrefinery.org/datasets">Browse the tables on the demo →</a>
-  </p>
-
-  <p>
-    The viewer there is <a href="https://github.com/hyparam/icebird">icebird</a>,
-    about 43 KB of pure JavaScript with no WebAssembly. It resolves the table's
-    current snapshot from <code>version-hint.text</code>, so a row is pinned to
-    a snapshot id rather than to whatever happens to be latest.
-  </p>
-
-  <h3>Querying them instead</h3>
-
-  <p>
-    For anything beyond looking, the tables are ordinary Iceberg and every engine
-    reads them. These work today against the published URLs:
+    The tables are ordinary Iceberg and every engine reads them. These work
+    today against the published URLs:
   </p>
 
   <pre><code>duckdb -c "INSTALL iceberg; LOAD iceberg;
   SELECT class, count(*), median(num_lidar_points)
   FROM iceberg_scan('https://samples.magmalake.org/datasets/v0.3.0/ground_truth_tracks')
   GROUP BY 1"</code></pre>
-
-  <div class="note">
-    <p>
-      A scene and a table fail differently, which is why they get different
-      tools. A scene is something you watch, and getting it wrong is obvious the
-      moment you scrub the timeline. A table is something you join, and getting
-      it wrong looks like a perfectly plausible number. So the table viewer shows
-      you the snapshot id and the null counts rather than only the pretty rows.
-    </p>
-  </div>
 
   <h2 id="status">Status</h2>
 
